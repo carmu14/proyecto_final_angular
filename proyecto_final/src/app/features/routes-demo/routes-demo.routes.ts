@@ -26,8 +26,14 @@ export const routesDemoRoutes: Routes = [
     children: [
       {
         path: '',
+        pathMatch: 'full',
         loadComponent: () =>
           import('./route-list/route-list.page').then((m) => m.RouteListPage),
+      },
+      {
+        path: 'crear',
+        loadComponent: () => 
+          import('../forms/forms.page').then((m) => m.FormsPage),
       },
       {
         path: ':id',

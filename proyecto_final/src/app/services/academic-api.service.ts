@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable, tap, throwError } from 'rxjs';
+import { map, Observable, tap } from 'rxjs';
 import { API_BASE_URL } from '../core/constants/api.constants';
 import {
   mapCategoryApiToView,
@@ -11,7 +11,7 @@ import {
 import { ApiResponse } from '../models/api-response.model';
 import { CategoryApi, CategoryView } from '../models/category.model';
 import { ProductApi, ProductView } from '../models/product.model';
-import { StudentApi, StudentView } from '../models/student.model';
+import { CreateStudentPayload, StudentApi, StudentView } from '../models/student.model';
 import { CreateTaskPayload, TaskApi, TaskView } from '../models/task.model';
 
 @Injectable({ providedIn: 'root' })
@@ -82,6 +82,7 @@ export class AcademicApiService {
        * Pista:
        * tap((response) => console.log('Respuesta cruda students:', response))
        */
+      tap((response) => console.log('Respuesta cruda students: ', response)),
       map((response) => response.data.map(mapStudentApiToView)),
     );
   }
@@ -95,6 +96,14 @@ export class AcademicApiService {
        * Completa esa transformacion antes de usar la fecha en una pantalla real.
        */
       map((response) => response.data.map(mapTaskApiToView)),
+    );
+  }
+   
+  //Consultar una tarea por id
+  getTaskById(id: number): Observable<TaskView> {
+    return this.http.get<ApiResponse<TaskApi>>(`${API_BASE_URL}/tasks/${id}`).pipe(
+      tap((response) => console.log('Respuesta cruda task detail:', response)),
+      map((response) => mapTaskApiToView(response.data)),
     );
   }
 
@@ -123,8 +132,10 @@ export class AcademicApiService {
      * Se usa void payload para que TypeScript no marque el parametro como no usado
      * mientras el metodo queda como ejercicio pendiente.
      */
-    void payload;
-    return throwError(() => new Error('TODO estudiante: implementar POST /api/tasks'));
+    return this.http.post<ApiResponse<TaskApi>>(`${API_BASE_URL}/tasks`, payload).pipe(
+      tap((response) => console.log('Respuesta cruda create task', response)),
+      map((response) => mapTaskApiToView(response.data)),
+    );
   }
 
   /*
@@ -143,4 +154,11 @@ export class AcademicApiService {
    * - El payload debe usar los nombres que espera el backend: first_name,
    *   last_name, email y active.
    */
+
+  createStudent(payload: CreateStudentPayload): Observable<StudentView> {
+    return this.http.post<ApiResponse<StudentApi>>(`${API_BASE_URL}/students`, payload).pipe(
+      tap((response) => console.log('Respuesta cruda create student', response)),
+      map((response) => mapStudentApiToView(response.data)),
+    );
+  }
 }

@@ -16,11 +16,16 @@
 <section class="section">
   <h1>Componentes</h1>
 
+  @if (message) {
+    <p>{{message}}</p>
+  }
+
   <div class="grid">
     @for (student of students; track student.id) {
       <app-student-card
         [student]="student"
         (selected)="onStudentSelected($event)"
+        (removeRequested)="onRemoveStudent($event)"
       />
     }
   </div>

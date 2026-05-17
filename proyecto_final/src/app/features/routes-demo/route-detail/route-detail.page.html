@@ -10,8 +10,23 @@
   Resultado esperado:
   La URL /rutas/1 muestra id = 1.
 -->
-<article class="card">
-  <h2>Detalle de ruta</h2>
-  <p>Parametro recibido: {{ routeId() }}</p>
-  <a routerLink="/rutas">Volver</a>
-</article>
+<section class="section">
+  <h1>Detalle de tarea</h1>
+  <a class="button-link" routerLink="/rutas">Volver al listado</a>
+
+  @if (loading()) {
+    <p>Cargando tarea...</p>
+
+  } @else if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  } @else if (task()) {
+    <article class="card">
+      <h2>{{ task()?.title }}</h2>
+      <p>{{ task()?.summary }}</p>
+      <p>Estado: {{ task()?.statusLabel }}</p>
+      <p>Prioridad:  {{ task()?.priorityLabel }}</p>
+      <p>Estudiante:  {{ task()?.studentLabel }}</p>
+      <p>Fecha limite:  {{ task()?.dueDateLabel }}</p>
+    </article>
+  }
+</section>

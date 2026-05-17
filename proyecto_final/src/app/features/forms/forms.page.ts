@@ -7,7 +7,10 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { AcademicApiService } from '../../services/academic-api.service';
 import { TaskDraftStorageService } from '../../services/task-draft-storage.service';
+import { CreateTaskPayload, TaskView } from '../../models/task.model';
+
 
 interface TaskForm {
   title: FormControl<string>;
@@ -45,12 +48,16 @@ export class FormsPage {
    * - El payload debe respetar los nombres del backend: student_id y due_date.
    */
   private readonly draftStorage = inject(TaskDraftStorageService);
+  private readonly academicApi = inject(AcademicApiService);
   private readonly draft = this.draftStorage.loadDraft();
+
+  createdTask: TaskView | null = null;
+  errorMessage = '';
 
   readonly taskForm = new FormGroup<TaskForm>({
     title: new FormControl(this.draft.title, {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, Validators.minLength(3)],
     }),
     description: new FormControl(this.draft.description, {
       nonNullable: true,
@@ -75,6 +82,11 @@ export class FormsPage {
   }
 
   removeSubtask(index: number): void {
+    
+    if (this.subtasks.length === 1) {
+      return;
+    }
+    
     this.subtasks.removeAt(index);
   }
 
@@ -87,6 +99,8 @@ export class FormsPage {
 
   submit(): void {
     this.taskForm.markAllAsTouched();
+    this.createdTask = null;
+    this.errorMessage = '';
 
     if (this.taskForm.invalid) {
       return;
@@ -104,6 +118,33 @@ export class FormsPage {
      * 4. Llamar al servicio.
      * 5. Manejar next y error en subscribe.
      */
-    console.log('Formulario valido:', this.taskForm.getRawValue());
+    //console.log('Formulario valido:', this.taskForm.getRawValue());
+    const value = this.taskForm.getRawValue();
+
+    const payload: CreateTaskPayload = {
+      title: value.title,
+      description: value.description.trim() ? value.description : null,
+      status: 'pending',
+      priority: value.priority,
+      student_id: null,
+      due_date: null
+    };
+
+    this.academicApi.createTask(payload).subscribe({
+      next: (task) => {
+        this.createdTask = task;
+        this.errorMessage = '';
+
+        this.taskForm.reset({
+          title: '',
+          description: '',
+          priority: 'medium',
+          subtasks: [''],
+        });
+      },
+      error: () => {
+        this.errorMessage = 'Error al llamar al backend';
+      }
+    })
   }
 }

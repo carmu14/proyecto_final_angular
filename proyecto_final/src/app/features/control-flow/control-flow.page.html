@@ -25,6 +25,16 @@
     <button type="button" (click)="setState('ready')">Ready</button>
   </div>
 
+  <!-- Filtros de tareas para cambiar los estados seleccionados-->
+    <div class="actions">
+    <button type="button" (click)="setStatusFilter('all')">Todas</button>
+    <button type="button" (click)="setStatusFilter('pending')">Pendientes</button>
+    <button type="button" (click)="setStatusFilter('in_progress')">En proceso</button>
+    <button type="button" (click)="setStatusFilter('done')">Terminadas</button>
+  </div> 
+
+  <p>Filtro actual: {{ selectedStatus() }}</p>
+
   @if (state() === 'loading') {
     <p>Cargando datos...</p>
   } @else if (state() === 'empty') {
@@ -32,15 +42,19 @@
   } @else if (state() === 'error') {
     <p class="error">Ocurrio un error simulado.</p>
   } @else {
-    <div class="grid">
-      @for (task of tasks(); track task.id) {
-        <article class="card">
-          <h2>{{ task.title }}</h2>
-          <p>{{ task.summary }}</p>
-          <p>Estado: {{ task.statusLabel }}</p>
-          <p>Prioridad: {{ task.priorityLabel }}</p>
-        </article>
-      }
-    </div>
+    @if (filteredTasks().length === 0) {
+      <p>No hay tareas para el filtro seleccionado</p>
+    }@else {
+      <div class="grid">
+        @for (task of filteredTasks(); track task.id) {
+          <article class="card">
+            <h2>{{ task.title }}</h2>
+            <p>{{ task.summary }}</p>
+            <p>Estado: {{ task.statusLabel }}</p>
+            <p>Prioridad: {{ task.priorityLabel }}</p>
+          </article>
+        }
+      </div>
+    }
   }
 </section>

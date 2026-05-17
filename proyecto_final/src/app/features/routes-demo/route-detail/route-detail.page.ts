@@ -1,5 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AcademicApiService } from '../../../services/academic-api.service';
+import { TaskView } from '../../../models/task.model';
 
 @Component({
   selector: 'app-route-detail-page',
@@ -29,6 +31,43 @@ export class RouteDetailPage {
    * - Si el backend responde 404, se debe mostrar "No encontrado".
    */
   private readonly route = inject(ActivatedRoute);
+  private readonly academicApi = inject(AcademicApiService);
 
-  readonly routeId = computed(() => this.route.snapshot.paramMap.get('id') ?? 'sin-id');
+  readonly task = signal<TaskView | null>(null);
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
+
+  constructor() {
+    const routeId = this.route.snapshot.paramMap.get('id');
+    const taskId = Number(routeId);
+    
+    //console.log('Es: ', taskId);
+
+    if(!Number.isInteger(taskId) || taskId <= 0) {
+      this.errorMessage.set('La tarea no es valida');
+      return;
+    }
+
+    //Si el id es valido, consultamos al backend
+    this.loadTask(taskId);
+
+  }
+
+  private loadTask(id: number): void {
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.task.set(null);
+
+    this.academicApi.getTaskById(id).subscribe({
+      next: (task) => {
+        this.task.set(task);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.errorMessage.set('Id de la tarea no es valido');
+        this.loading.set(false);
+      },
+    });
+  }
+
 }

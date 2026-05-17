@@ -29,11 +29,22 @@
     <button type="button" (click)="saveName()">Guardar nombre</button>
     <button type="button" (click)="clearName()">Limpiar</button>
     <button type="button" (click)="savePendingFilter()">Guardar filtro pendiente</button>
+    <button type="button" (click)="clearFilter()">Limpiar filtro</button>
   </div>
 
   @if (studentName()) {
     <p>Nombre actual: {{ studentName() }}</p>
   } @else {
     <p>No hay nombre guardado todavia.</p>
+  }
+
+  @if (taskFilter()) {
+    <article class="card">
+      <h2>Filtro recuperado</h2>
+      <p>Estado: {{ taskFilter()?.status }}</p>
+      <p>Prioridad: {{ taskFilter()?.priority }}</p>
+    </article>
+  } @else {
+    <p>No existe filtro guardado aun</p>
   }
 </section>

@@ -1,7 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { LocalStorageService } from '../../core/storage/local-storage.service';
+import { TaskStatus, TaskPriority } from '../../models/task.model';
 
 const STUDENT_NAME_KEY = 'academic-student-name';
+const TASK_FILTER_KEY = 'academic-task-filter';
+
+interface TaskFilter{
+  status: TaskStatus;
+  priority: TaskPriority;
+}
 
 @Component({
   selector: 'app-local-storage-page',
@@ -33,6 +40,8 @@ export class LocalStoragePage {
 
   readonly studentName = signal(this.storage.getItem<string>(STUDENT_NAME_KEY, ''));
 
+  readonly taskFilter = signal(this.storage.getItem<TaskFilter | null>(TASK_FILTER_KEY, null));
+
   updateStudentName(value: string): void {
     this.studentName.set(value);
   }
@@ -57,5 +66,19 @@ export class LocalStoragePage {
      * 2. Usar this.storage.setItem(TASK_FILTER_KEY, filtro).
      * 3. Crear una signal para mostrar el filtro recuperado.
      */
+    const filter: TaskFilter = {
+      status: 'pending',
+      priority: 'high',
+    };
+
+    this.storage.setItem(TASK_FILTER_KEY, filter);
+
+    this.taskFilter.set(filter);
+
+  }
+
+  clearFilter(): void {
+    this.storage.removeItem(TASK_FILTER_KEY);
+    this.taskFilter.set(null);
   }
 }

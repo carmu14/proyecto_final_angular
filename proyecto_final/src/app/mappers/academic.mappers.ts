@@ -36,11 +36,14 @@ export function mapCategoryApiToView(category: CategoryApi): CategoryView {
      * Cambia este formato si quieres mostrar fecha con hora o con locale especifico.
      * Pista: prueba toLocaleDateString('es-EC') o Intl.DateTimeFormat.
      */
-    createdAtLabel: new Date(category.created_at).toLocaleDateString(),
+    createdAtLabel: new Date(category.created_at).toLocaleDateString('es-EC'),
   };
 }
 
 export function mapProductApiToView(product: ProductApi): ProductView {
+
+  const stockLabel = product.stock === 0 ? 'Sin Stock' : product.stock < 5 ? `${product.stock} unidades - quedan pocas unidades`:`${product.stock} unidades`;
+
   return {
     id: product.id,
     name: product.name,
@@ -57,7 +60,7 @@ export function mapProductApiToView(product: ProductApi): ProductView {
      *
      * Ahora se deja un texto temporal para que la pantalla compile.
      */
-    stockLabel: 'TODO: calcular stock',
+    stockLabel,
     /*
      * TODO estudiante:
      * Reemplaza este texto por product.category_name.
@@ -66,7 +69,7 @@ export function mapProductApiToView(product: ProductApi): ProductView {
      * Criterio de aceptacion:
      * - En la pagina Servicios HTTP ya no debe aparecer "TODO: mapear categoria".
      */
-    categoryName: 'TODO: mapear categoria',
+    categoryName: product.category_name,
   };
 }
 
@@ -105,7 +108,8 @@ export function mapTaskApiToView(task: TaskApi): TaskView {
      *
      * Ahora se deja parcialmente resuelto para que la app compile.
      */
-    dueDateLabel: task.due_date ? 'TODO: formatear fecha' : 'Sin fecha',
+    dueDateLabel: task.due_date
+      ? new Date(task.due_date).toLocaleDateString('es-EC') : 'Sin Fecha',
   };
 }
 
@@ -130,9 +134,9 @@ export function mapTaskPriorityToLabel(priority: TaskPriority): string {
    * - No se debe cambiar el union type TaskPriority.
    */
   const labels: Record<TaskPriority, string> = {
-    low: 'Baja',
-    medium: 'Media',
-    high: 'Alta',
+    low: 'Tarea puede esperar',
+    medium: 'Tarea en espera de revision',
+    high: 'Tarea priorizada para revision',
   };
 
   return labels[priority];
